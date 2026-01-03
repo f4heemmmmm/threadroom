@@ -3,6 +3,7 @@ import { Package } from "lucide-react";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { ProductCard } from "@/components/products";
 import { ProductFilters } from "@/components/shop";
+import { Chatbot } from "@/components/chatbot";
 import {
   getFilteredProducts,
   getFilterOptions,
@@ -65,7 +66,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
       {/* Products grid */}
       {products.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 gap-y-6 sm:gap-6 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-6">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} className="w-full" />
           ))}
@@ -81,6 +82,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           }
         />
       )}
+
+      <Chatbot />
     </div>
   );
 }

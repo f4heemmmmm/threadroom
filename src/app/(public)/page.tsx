@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { ROUTES } from "@/constants";
 import { ArrowRight, Package } from "lucide-react";
 import { ProductCard } from "@/components/products";
+import { Chatbot } from "@/components/chatbot";
 import { getFeaturedProducts } from "@/lib/actions/products";
 import { Carousel, EmptyState, buttonVariants } from "@/components/ui";
 
@@ -53,6 +54,8 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      <Chatbot />
     </div>
   );
 }
