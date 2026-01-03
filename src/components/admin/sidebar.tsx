@@ -70,7 +70,7 @@ export function Sidebar() {
       {/* Sidebar - desktop always visible, mobile as overlay */}
       <aside
         className={cn(
-          "fixed left-0 top-0 z-40 flex h-screen w-56 flex-col border-r border-border bg-card transition-transform duration-200 md:relative md:translate-x-0",
+          "fixed left-0 top-0 z-40 flex h-screen w-56 flex-shrink-0 flex-col border-r border-border bg-card transition-transform duration-200 md:relative md:h-auto md:min-h-screen md:translate-x-0",
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >

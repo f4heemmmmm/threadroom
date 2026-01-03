@@ -19,4 +19,4 @@ export const PAGINATION = {
   MAX_PAGE_SIZE: 100,
 } as const;
 
-export const PLACEHOLDER_IMAGE = "https://placehold.co/600x800/f4f4f5/a1a1aa?text=No+Image" as const;
+export const PLACEHOLDER_IMAGE = "https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" as const;
