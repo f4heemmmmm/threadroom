@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import { Package, AlertTriangle } from "lucide-react";
 import { BackLink } from "@/components/admin";
 import { ChatWindow } from "@/components/chat";
 import { createClient } from "@/lib/supabase/server";
@@ -23,9 +24,11 @@ export async function generateMetadata({
     return { title: "conversation not found | threadroom admin" };
   }
 
+  const productName = conversation.product?.name || "Deleted Product";
+
   return {
-    title: `${conversation.product.name} - ${conversation.user_email} | threadroom admin`,
-    description: `chat with ${conversation.user_email} about ${conversation.product.name}`,
+    title: `${productName} - ${conversation.user_email} | threadroom admin`,
+    description: `chat with ${conversation.user_email} about ${productName}`,
   };
 }
 
@@ -62,6 +65,12 @@ export default async function AdminChatConversationPage({
 
   const messages = await getConversationMessages(conversationId);
 
+  // Handle deleted product gracefully
+  const isProductDeleted = !conversation.product;
+  const productName = conversation.product?.name || "Product no longer available";
+  const productImage = conversation.product?.image || "";
+  const productPrice = conversation.product?.price || 0;
+
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col">
       <div className="mb-4">
@@ -71,28 +80,35 @@ export default async function AdminChatConversationPage({
       {/* Header */}
       <div className="flex items-center gap-4 rounded-lg border border-border bg-card p-4">
         <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-md bg-muted">
-          {conversation.product.image ? (
+          {productImage ? (
             <Image
-              src={conversation.product.image}
-              alt={conversation.product.name}
+              src={productImage}
+              alt={productName}
               fill
               className="object-cover"
               sizes="64px"
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-              ?
+            <div className="flex h-full items-center justify-center text-muted-foreground">
+              <Package className="h-6 w-6" />
             </div>
           )}
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-medium">
-            {conversation.product.name}
+          <p className={`truncate text-lg font-medium ${isProductDeleted ? "italic text-muted-foreground" : ""}`}>
+            {productName}
           </p>
-          <p className="text-sm text-muted-foreground">
-            ${conversation.product.price.toLocaleString()}
-          </p>
+          {isProductDeleted ? (
+            <p className="flex items-center gap-1 text-sm text-amber-600">
+              <AlertTriangle className="h-3 w-3" />
+              This product has been deleted
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              ${productPrice.toLocaleString()}
+            </p>
+          )}
           <p className="mt-1 truncate text-sm text-muted-foreground">
             customer: {conversation.user_email}
           </p>

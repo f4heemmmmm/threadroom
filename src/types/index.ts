@@ -14,3 +14,5 @@ export type {
   ConversationWithDetails,
   MessageWithSender,
 } from "./chat.types";
+
+export { DELETED_PRODUCT_PLACEHOLDER } from "./chat.types";

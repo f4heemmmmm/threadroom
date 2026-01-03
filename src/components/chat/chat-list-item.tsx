@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Package } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ConversationWithDetails } from "@/types";
 
@@ -16,6 +17,11 @@ export function ChatListItem({
 }: ChatListItemProps) {
   const { product, last_message, unread_count, user_email, updated_at } =
     conversation;
+
+  // Handle deleted products gracefully
+  const productName = product?.name || "Product no longer available";
+  const productImage = product?.image || "";
+  const isProductDeleted = !product;
 
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
@@ -39,21 +45,22 @@ export function ChatListItem({
       href={href}
       className={cn(
         "flex items-start gap-3 rounded-lg border border-border bg-card p-3 transition-colors hover:bg-accent",
-        unread_count > 0 && "border-primary/50"
+        unread_count > 0 && "border-primary/50",
+        isProductDeleted && "opacity-60"
       )}
     >
       <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-md bg-muted">
-        {product.image ? (
+        {productImage ? (
           <Image
-            src={product.image}
-            alt={product.name}
+            src={productImage}
+            alt={productName}
             fill
             className="object-cover"
             sizes="56px"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-            no image
+          <div className="flex h-full items-center justify-center text-muted-foreground">
+            <Package className="h-6 w-6" />
           </div>
         )}
       </div>
@@ -61,7 +68,12 @@ export function ChatListItem({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-medium">{product.name}</p>
+            <p className={cn(
+              "truncate text-base font-medium",
+              isProductDeleted && "italic text-muted-foreground"
+            )}>
+              {productName}
+            </p>
             {showUserEmail && (
               <p className="truncate text-sm text-muted-foreground">
                 {user_email}

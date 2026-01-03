@@ -18,11 +18,19 @@ export interface Conversation {
 }
 
 export interface ConversationWithDetails extends Conversation {
-  product: Product;
+  product: Product | null;
   user_email: string;
   last_message?: Message;
   unread_count: number;
 }
+
+// Placeholder for deleted products in chat displays
+export const DELETED_PRODUCT_PLACEHOLDER = {
+  name: "Product no longer available",
+  price: 0,
+  image: "",
+  isDeleted: true,
+} as const;
 
 export interface MessageWithSender extends Message {
   sender_email: string;

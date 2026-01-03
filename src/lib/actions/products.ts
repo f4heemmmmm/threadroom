@@ -394,8 +394,14 @@ export async function deleteProduct(
     return { success: false, error: error.message };
   }
 
+  // Revalidate all affected paths
+  // Note: Conversations for this product are automatically deleted via CASCADE
   revalidatePath(ROUTES.HOME);
+  revalidatePath(ROUTES.SHOP);
   revalidatePath(ROUTES.ADMIN.PRODUCTS);
+  revalidatePath(ROUTES.CHAT);
+  revalidatePath(ROUTES.ADMIN.CHATS);
+  revalidatePath(`/product/${productId}`);
 
   return { success: true };
 }
