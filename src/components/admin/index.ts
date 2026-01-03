@@ -1,6 +1,5 @@
 export { Sidebar } from "./sidebar";
 export { StatsCard } from "./stats-card";
-export { EmptyState } from "./empty-state";
 export { PageHeader } from "./page-header";
 export { BackLink } from "./back-link";
 export { ProductsTable } from "./products-table";

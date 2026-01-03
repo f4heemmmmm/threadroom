@@ -18,33 +18,75 @@ interface AuthStore extends AuthState {
   initialize: () => Promise<void>;
 }
 
+// Track initialization to prevent race conditions
+let initializationPromise: Promise<void> | null = null;
+
 export const useAuthStore = create<AuthStore>()((set) => ({
   user: null,
   isAuthenticated: false,
-  isLoading: false,
+  isLoading: true, // Start as loading until initialized
 
   initialize: async () => {
-    const supabase = createClient();
-    const {
-      data: { user: authUser },
-    } = await supabase.auth.getUser();
-
-    if (authUser) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", authUser.id)
-        .single();
-
-      const user: User = {
-        id: authUser.id,
-        email: authUser.email || "",
-        name: authUser.email?.split("@")[0] || "",
-        role: (profile?.role as UserRole) || "user",
-      };
-
-      set({ user, isAuthenticated: true });
+    // Prevent multiple concurrent initializations
+    if (initializationPromise) {
+      return initializationPromise;
     }
+
+    initializationPromise = (async () => {
+      try {
+        const supabase = createClient();
+        const {
+          data: { user: authUser },
+        } = await supabase.auth.getUser();
+
+        if (authUser) {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("role")
+            .eq("id", authUser.id)
+            .single();
+
+          const user: User = {
+            id: authUser.id,
+            email: authUser.email || "",
+            name: authUser.email?.split("@")[0] || "",
+            role: (profile?.role as UserRole) || "user",
+          };
+
+          set({ user, isAuthenticated: true, isLoading: false });
+        } else {
+          set({ user: null, isAuthenticated: false, isLoading: false });
+        }
+
+        // Set up auth state change listener
+        supabase.auth.onAuthStateChange(async (event, session) => {
+          if (event === "SIGNED_OUT") {
+            set({ user: null, isAuthenticated: false });
+          } else if (event === "SIGNED_IN" && session?.user) {
+            // Re-fetch profile on sign in
+            const { data: profile } = await supabase
+              .from("profiles")
+              .select("role")
+              .eq("id", session.user.id)
+              .single();
+
+            const user: User = {
+              id: session.user.id,
+              email: session.user.email || "",
+              name: session.user.email?.split("@")[0] || "",
+              role: (profile?.role as UserRole) || "user",
+            };
+
+            set({ user, isAuthenticated: true });
+          }
+        });
+      } catch (error) {
+        console.error("Auth initialization failed:", error);
+        set({ user: null, isAuthenticated: false, isLoading: false });
+      }
+    })();
+
+    return initializationPromise;
   },
 
   adminLogin: async (email: string, password: string) => {

@@ -91,7 +91,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
                 <td className="px-4 py-3">
                   <Link
                     href={`${ROUTES.ADMIN.PRODUCTS}/${product.id}`}
-                    className="flex items-center gap-3 group"
+                    className="flex items-center gap-3 rounded-md group focus-ring"
                   >
                     <div className="relative h-10 w-10 overflow-hidden rounded bg-muted">
                       {product.image ? (

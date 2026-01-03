@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Package } from "lucide-react";
-import { EmptyState, Skeleton } from "@/components/ui";
+import { EmptyState, FiltersSkeleton } from "@/components/ui";
 import { ProductCard } from "@/components/products";
 import { ProductFilters } from "@/components/shop";
 import { Chatbot } from "@/components/chatbot";
@@ -84,35 +84,6 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       )}
 
       <Chatbot />
-    </div>
-  );
-}
-
-function FiltersSkeleton() {
-  return (
-    <div className="mb-8 space-y-4">
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-9 w-24" />
-        <Skeleton className="h-9 w-40" />
-      </div>
-      <div className="hidden gap-12 lg:flex">
-        <div className="space-y-3">
-          <Skeleton className="h-5 w-16" />
-          <div className="flex gap-2">
-            <Skeleton className="h-10 w-20 rounded-full" />
-            <Skeleton className="h-10 w-24 rounded-full" />
-            <Skeleton className="h-10 w-16 rounded-full" />
-          </div>
-        </div>
-        <div className="space-y-3">
-          <Skeleton className="h-5 w-20" />
-          <div className="flex items-center gap-3">
-            <Skeleton className="h-10 w-24" />
-            <Skeleton className="h-4 w-4" />
-            <Skeleton className="h-10 w-24" />
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

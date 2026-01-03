@@ -48,7 +48,7 @@ export function Sidebar() {
         </Link>
         <button
           onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-accent"
+          className="flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:bg-accent focus-ring"
           aria-label={isMobileOpen ? "Close menu" : "Open menu"}
         >
           {isMobileOpen ? (
@@ -93,7 +93,7 @@ export function Sidebar() {
                 href={item.href}
                 onClick={closeMobileMenu}
                 className={cn(
-                  "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
+                  "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors focus-ring",
                   isActive
                     ? "bg-accent text-accent-foreground"
                     : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
@@ -109,7 +109,7 @@ export function Sidebar() {
         <div className="border-t border-border p-2">
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-ring"
           >
             sign out (admin)
           </button>

@@ -1,5 +1,6 @@
 import { Settings } from "lucide-react";
-import { EmptyState, PageHeader } from "@/components/admin";
+import { PageHeader } from "@/components/admin";
+import { EmptyState } from "@/components/ui";
 
 export default function SettingsPage() {
   return (

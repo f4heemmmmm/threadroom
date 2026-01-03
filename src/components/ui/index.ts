@@ -21,4 +21,5 @@ export {
   TableSkeleton,
   StatCardSkeleton,
   DashboardSkeleton,
+  FiltersSkeleton,
 } from "./skeleton";

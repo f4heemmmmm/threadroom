@@ -145,8 +145,9 @@ export function Chatbot() {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
+              className="h-10 w-10"
               onClick={() => setIsOpen(false)}
+              aria-label="Close chat"
             >
               <X className="h-4 w-4" />
             </Button>
@@ -188,7 +189,8 @@ export function Chatbot() {
                           <button
                             key={product.id}
                             onClick={() => handleProductClick(product.id)}
-                            className="flex w-full items-center gap-3 rounded-lg border border-border bg-background p-2 text-left transition-colors hover:bg-muted"
+                            aria-label={`View ${product.name} by ${product.brand}`}
+                            className="flex w-full items-center gap-3 rounded-lg border border-border bg-background p-2 text-left transition-colors hover:bg-muted focus-ring"
                           >
                             <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-md bg-muted">
                               {product.image ? (
@@ -253,15 +255,16 @@ export function Chatbot() {
               className={cn(
                 "flex-1 rounded-md border border-input bg-input px-3 py-2 text-base sm:text-sm",
                 "placeholder:text-muted-foreground",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                "disabled:cursor-not-allowed disabled:opacity-50"
+                "disabled:cursor-not-allowed disabled:opacity-50",
+                "focus-ring"
               )}
             />
             <Button
               type="submit"
               size="icon"
               disabled={!input.trim() || isLoading}
-              className="flex-shrink-0"
+              className="h-10 w-10 flex-shrink-0"
+              aria-label="Send message"
             >
               <Send className="h-4 w-4" />
             </Button>

@@ -154,7 +154,8 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
           <select
             value={currentFilters.sort || "newest"}
             onChange={(e) => updateFilters({ sort: e.target.value as Filters["sort"] })}
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            aria-label="Sort products"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm focus-ring"
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -184,7 +185,7 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
           )}
           <button
             onClick={clearFilters}
-            className="text-sm text-muted-foreground hover:text-foreground"
+            className="rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-ring"
           >
             clear all
           </button>
@@ -203,7 +204,7 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
                 key={category}
                 onClick={() => toggleCategory(category)}
                 className={cn(
-                  "rounded-full border px-4 py-2 text-sm transition-colors",
+                  "rounded-full border px-4 py-2 text-sm transition-colors focus-ring",
                   currentFilters.categories?.includes(category)
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border hover:border-foreground"
@@ -228,7 +229,8 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
                 placeholder={String(options.priceRange.min)}
                 defaultValue={currentFilters.minPrice ?? ""}
                 min={0}
-                className="h-10 w-24 rounded-md border border-input bg-background pl-7 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                aria-label="Minimum price"
+                className="h-10 w-24 rounded-md border border-input bg-background pl-7 pr-3 text-sm focus-ring"
                 onBlur={handlePriceUpdate}
                 onKeyDown={(e) => e.key === "Enter" && handlePriceUpdate()}
               />
@@ -244,7 +246,8 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
                 placeholder={String(options.priceRange.max)}
                 defaultValue={currentFilters.maxPrice ?? ""}
                 min={0}
-                className="h-10 w-24 rounded-md border border-input bg-background pl-7 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                aria-label="Maximum price"
+                className="h-10 w-24 rounded-md border border-input bg-background pl-7 pr-3 text-sm focus-ring"
                 onBlur={handlePriceUpdate}
                 onKeyDown={(e) => e.key === "Enter" && handlePriceUpdate()}
               />
@@ -271,7 +274,7 @@ function FilterSection({
     <div className="flex-shrink-0">
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="mb-4 flex w-full items-center justify-between text-sm font-medium lg:mb-3 lg:cursor-default lg:pointer-events-none"
+        className="mb-4 flex w-full items-center justify-between rounded-md text-sm font-medium focus-ring lg:mb-3 lg:cursor-default lg:pointer-events-none"
       >
         <span>{title}</span>
         <ChevronDown
@@ -301,7 +304,8 @@ function FilterPill({
       {label}
       <button
         onClick={onRemove}
-        className="ml-1 rounded-full p-0.5 hover:bg-background"
+        aria-label={`Remove ${label} filter`}
+        className="ml-1 rounded-full p-1 transition-colors hover:bg-background focus-ring"
       >
         <X className="h-3 w-3" />
       </button>
