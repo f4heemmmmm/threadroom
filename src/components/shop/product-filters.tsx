@@ -26,18 +26,12 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
   // Parse current filters from URL
   const currentFilters: Filters = React.useMemo(() => {
     const categories = searchParams.get("categories")?.split(",").filter(Boolean) || [];
-    const brands = searchParams.get("brands")?.split(",").filter(Boolean) || [];
-    const colors = searchParams.get("colors")?.split(",").filter(Boolean) || [];
-    const sizes = searchParams.get("sizes")?.split(",").filter(Boolean) || [];
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
     const sort = searchParams.get("sort") as Filters["sort"] || "newest";
 
     return {
       categories: categories.length > 0 ? categories : undefined,
-      brands: brands.length > 0 ? brands : undefined,
-      colors: colors.length > 0 ? colors : undefined,
-      sizes: sizes.length > 0 ? sizes : undefined,
       minPrice: minPrice ? Number(minPrice) : undefined,
       maxPrice: maxPrice ? Number(maxPrice) : undefined,
       sort,
@@ -48,9 +42,6 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
   const activeFilterCount = React.useMemo(() => {
     let count = 0;
     if (currentFilters.categories?.length) count += currentFilters.categories.length;
-    if (currentFilters.brands?.length) count += currentFilters.brands.length;
-    if (currentFilters.colors?.length) count += currentFilters.colors.length;
-    if (currentFilters.sizes?.length) count += currentFilters.sizes.length;
     if (currentFilters.minPrice !== undefined) count++;
     if (currentFilters.maxPrice !== undefined) count++;
     return count;
@@ -61,18 +52,15 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
     (updates: Partial<Filters>) => {
       const params = new URLSearchParams(searchParams.toString());
 
-      // Handle array filters
-      const arrayFilters = ["categories", "brands", "colors", "sizes"] as const;
-      arrayFilters.forEach((key) => {
-        if (key in updates) {
-          const value = updates[key];
-          if (value && value.length > 0) {
-            params.set(key, value.join(","));
-          } else {
-            params.delete(key);
-          }
+      // Handle categories
+      if ("categories" in updates) {
+        const value = updates.categories;
+        if (value && value.length > 0) {
+          params.set("categories", value.join(","));
+        } else {
+          params.delete("categories");
         }
-      });
+      }
 
       // Handle price filters
       if ("minPrice" in updates) {
@@ -104,16 +92,16 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
     [router, searchParams]
   );
 
-  // Toggle a value in an array filter
-  const toggleArrayFilter = React.useCallback(
-    (key: "categories" | "brands" | "colors" | "sizes", value: string) => {
-      const current = currentFilters[key] || [];
-      const updated = current.includes(value)
-        ? current.filter((v) => v !== value)
-        : [...current, value];
-      updateFilters({ [key]: updated });
+  // Toggle category filter
+  const toggleCategory = React.useCallback(
+    (category: string) => {
+      const current = currentFilters.categories || [];
+      const updated = current.includes(category)
+        ? current.filter((v) => v !== category)
+        : [...current, category];
+      updateFilters({ categories: updated });
     },
-    [currentFilters, updateFilters]
+    [currentFilters.categories, updateFilters]
   );
 
   // Clear all filters
@@ -156,8 +144,8 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
         </Button>
 
         {/* Sort dropdown */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">sort:</span>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="hidden text-sm text-muted-foreground sm:inline">sort:</span>
           <select
             value={currentFilters.sort || "newest"}
             onChange={(e) => updateFilters({ sort: e.target.value as Filters["sort"] })}
@@ -179,28 +167,7 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
             <FilterPill
               key={`cat-${cat}`}
               label={cat}
-              onRemove={() => toggleArrayFilter("categories", cat)}
-            />
-          ))}
-          {currentFilters.brands?.map((brand) => (
-            <FilterPill
-              key={`brand-${brand}`}
-              label={brand}
-              onRemove={() => toggleArrayFilter("brands", brand)}
-            />
-          ))}
-          {currentFilters.colors?.map((color) => (
-            <FilterPill
-              key={`color-${color}`}
-              label={color}
-              onRemove={() => toggleArrayFilter("colors", color)}
-            />
-          ))}
-          {currentFilters.sizes?.map((size) => (
-            <FilterPill
-              key={`size-${size}`}
-              label={`size ${size}`}
-              onRemove={() => toggleArrayFilter("sizes", size)}
+              onRemove={() => toggleCategory(cat)}
             />
           ))}
           {(currentFilters.minPrice !== undefined ||
@@ -222,75 +189,33 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
       {/* Filter panels - desktop always visible, mobile collapsible */}
       <div
         className={cn(
-          "grid gap-6 border-t border-border pt-4 lg:grid-cols-5 lg:border-t-0 lg:pt-0",
-          isOpen ? "block" : "hidden lg:grid"
+          "space-y-6 border-t border-border pt-6 lg:flex lg:items-start lg:gap-12 lg:space-y-0 lg:border-t-0 lg:pt-0",
+          isOpen ? "block" : "hidden lg:flex"
         )}
       >
         {/* Category filter */}
         <FilterSection title="category">
-          <div className="space-y-2">
-            {options.categories.map((category) => (
-              <FilterCheckbox
-                key={category}
-                label={category}
-                checked={currentFilters.categories?.includes(category) ?? false}
-                onChange={() => toggleArrayFilter("categories", category)}
-              />
-            ))}
-          </div>
-        </FilterSection>
-
-        {/* Brand filter */}
-        <FilterSection title="brand">
-          <div className="space-y-2">
-            {options.brands.map((brand) => (
-              <FilterCheckbox
-                key={brand}
-                label={brand}
-                checked={currentFilters.brands?.includes(brand) ?? false}
-                onChange={() => toggleArrayFilter("brands", brand)}
-              />
-            ))}
-          </div>
-        </FilterSection>
-
-        {/* Color filter */}
-        <FilterSection title="color">
-          <div className="space-y-2">
-            {options.colors.map((color) => (
-              <FilterCheckbox
-                key={color}
-                label={color}
-                checked={currentFilters.colors?.includes(color) ?? false}
-                onChange={() => toggleArrayFilter("colors", color)}
-              />
-            ))}
-          </div>
-        </FilterSection>
-
-        {/* Size filter */}
-        <FilterSection title="size">
           <div className="flex flex-wrap gap-2">
-            {options.sizes.map((size) => (
+            {options.categories.map((category) => (
               <button
-                key={size}
-                onClick={() => toggleArrayFilter("sizes", size)}
+                key={category}
+                onClick={() => toggleCategory(category)}
                 className={cn(
-                  "flex h-9 min-w-[2.5rem] items-center justify-center rounded-md border px-2 text-sm transition-colors",
-                  currentFilters.sizes?.includes(size)
+                  "rounded-full border px-4 py-2 text-sm transition-colors",
+                  currentFilters.categories?.includes(category)
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-input hover:border-foreground"
+                    : "border-border hover:border-foreground"
                 )}
               >
-                {size}
+                {category}
               </button>
             ))}
           </div>
         </FilterSection>
 
         {/* Price filter */}
-        <FilterSection title="price">
-          <div className="flex items-center gap-2">
+        <FilterSection title="price range">
+          <div className="flex items-center gap-3">
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
                 $
@@ -301,12 +226,12 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
                 placeholder={String(options.priceRange.min)}
                 defaultValue={currentFilters.minPrice ?? ""}
                 min={0}
-                className="h-9 w-20 rounded-md border border-input bg-background pl-6 pr-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                className="h-10 w-24 rounded-md border border-input bg-background pl-7 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 onBlur={handlePriceUpdate}
                 onKeyDown={(e) => e.key === "Enter" && handlePriceUpdate()}
               />
             </div>
-            <span className="text-muted-foreground">-</span>
+            <span className="text-muted-foreground">to</span>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
                 $
@@ -317,7 +242,7 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
                 placeholder={String(options.priceRange.max)}
                 defaultValue={currentFilters.maxPrice ?? ""}
                 min={0}
-                className="h-9 w-20 rounded-md border border-input bg-background pl-6 pr-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                className="h-10 w-24 rounded-md border border-input bg-background pl-7 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 onBlur={handlePriceUpdate}
                 onKeyDown={(e) => e.key === "Enter" && handlePriceUpdate()}
               />
@@ -340,10 +265,10 @@ function FilterSection({
   const [isExpanded, setIsExpanded] = React.useState(true);
 
   return (
-    <div>
+    <div className="flex-shrink-0">
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="mb-3 flex w-full items-center justify-between text-sm font-medium lg:cursor-default lg:pointer-events-none"
+        className="mb-4 flex w-full items-center justify-between text-sm font-medium lg:mb-3 lg:cursor-default lg:pointer-events-none"
       >
         <span>{title}</span>
         <ChevronDown
@@ -360,53 +285,6 @@ function FilterSection({
   );
 }
 
-// Checkbox filter option
-function FilterCheckbox({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: () => void;
-}) {
-  return (
-    <label className="flex cursor-pointer items-center gap-2 text-sm">
-      <div
-        className={cn(
-          "flex h-4 w-4 items-center justify-center rounded border transition-colors",
-          checked
-            ? "border-primary bg-primary"
-            : "border-input hover:border-foreground"
-        )}
-      >
-        {checked && (
-          <svg
-            className="h-3 w-3 text-primary-foreground"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={3}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
-        )}
-      </div>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={onChange}
-        className="sr-only"
-      />
-      <span className="text-muted-foreground hover:text-foreground">{label}</span>
-    </label>
-  );
-}
-
 // Active filter pill
 function FilterPill({
   label,
@@ -416,7 +294,7 @@ function FilterPill({
   onRemove: () => void;
 }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-3 py-1 text-sm">
+    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-3 py-1.5 text-sm">
       {label}
       <button
         onClick={onRemove}

@@ -46,19 +46,19 @@ export function ProductCard({ product, className }: ProductCardProps) {
           </span>
         )}
       </Link>
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-1.5 p-3 sm:gap-2 sm:p-4">
 
         {/* product information */}
         <Link
           href={`${ROUTES.PRODUCT}/${product.id}`}
-          className="flex flex-col gap-1"
+          className="flex flex-col gap-0.5 sm:gap-1"
         >
-          <span className="text-sm font-semibold text-muted-foreground">{product.brand}</span>
-          <h3 className="text-base font-light transition-colors hover:text-muted-foreground">
+          <span className="hidden text-sm font-semibold text-muted-foreground sm:block">{product.brand}</span>
+          <h3 className="text-sm font-light transition-colors hover:text-muted-foreground sm:text-base">
             {product.name}
           </h3>
           <div className="flex items-center gap-2">
-            <span className="text-lg">
+            <span className="text-base sm:text-lg">
               ${product.price.toLocaleString()}
             </span>
             {hasDiscount && (

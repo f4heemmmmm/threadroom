@@ -17,9 +17,6 @@ export const metadata = {
 interface ShopPageProps {
   searchParams: Promise<{
     categories?: string;
-    brands?: string;
-    colors?: string;
-    sizes?: string;
     minPrice?: string;
     maxPrice?: string;
     sort?: string;
@@ -32,9 +29,6 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   // Parse filters from URL search params
   const filters: Filters = {
     categories: params.categories?.split(",").filter(Boolean),
-    brands: params.brands?.split(",").filter(Boolean),
-    colors: params.colors?.split(",").filter(Boolean),
-    sizes: params.sizes?.split(",").filter(Boolean),
     minPrice: params.minPrice ? Number(params.minPrice) : undefined,
     maxPrice: params.maxPrice ? Number(params.maxPrice) : undefined,
     sort: (params.sort as Filters["sort"]) || "newest",
@@ -49,9 +43,6 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   // Check if any filters are active
   const hasActiveFilters =
     filters.categories?.length ||
-    filters.brands?.length ||
-    filters.colors?.length ||
-    filters.sizes?.length ||
     filters.minPrice !== undefined ||
     filters.maxPrice !== undefined;
 
@@ -74,7 +65,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
       {/* Products grid */}
       {products.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} className="w-full" />
           ))}
@@ -101,17 +92,23 @@ function FiltersSkeleton() {
         <Skeleton className="h-9 w-24" />
         <Skeleton className="h-9 w-40" />
       </div>
-      <div className="hidden gap-6 lg:grid lg:grid-cols-5">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="space-y-3">
-            <Skeleton className="h-5 w-16" />
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-4 w-1/2" />
-            </div>
+      <div className="hidden gap-12 lg:flex">
+        <div className="space-y-3">
+          <Skeleton className="h-5 w-16" />
+          <div className="flex gap-2">
+            <Skeleton className="h-10 w-20 rounded-full" />
+            <Skeleton className="h-10 w-24 rounded-full" />
+            <Skeleton className="h-10 w-16 rounded-full" />
           </div>
-        ))}
+        </div>
+        <div className="space-y-3">
+          <Skeleton className="h-5 w-20" />
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-4 w-4" />
+            <Skeleton className="h-10 w-24" />
+          </div>
+        </div>
       </div>
     </div>
   );

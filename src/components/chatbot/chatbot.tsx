@@ -125,6 +125,15 @@ export function Chatbot() {
 
   return (
     <>
+      {/* backdrop overlay - click to close */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-background/60 backdrop-blur-sm sm:bg-transparent sm:backdrop-blur-none"
+          onClick={() => setIsOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* chat window */}
       {isOpen && (
         <div className="fixed inset-4 z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:inset-auto sm:bottom-20 sm:right-4 sm:h-[500px] sm:w-[380px] md:bottom-24 md:right-8 md:w-[400px]">

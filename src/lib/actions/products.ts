@@ -25,9 +25,6 @@ export async function getProducts(): Promise<Product[]> {
 // Filter options for the shop page
 export interface ProductFilters {
   categories?: string[];
-  brands?: string[];
-  colors?: string[];
-  sizes?: string[];
   minPrice?: number;
   maxPrice?: number;
   sort?: "newest" | "price-asc" | "price-desc";
@@ -35,9 +32,6 @@ export interface ProductFilters {
 
 export interface FilterOptions {
   categories: string[];
-  brands: string[];
-  colors: string[];
-  sizes: string[];
   priceRange: { min: number; max: number };
 }
 
@@ -46,37 +40,20 @@ export async function getFilterOptions(): Promise<FilterOptions> {
 
   const { data, error } = await supabase
     .from("products")
-    .select("category, brand, color, sizes, price");
+    .select("category, price");
 
   if (error) {
     console.error("Error fetching filter options:", error);
     return {
       categories: [],
-      brands: [],
-      colors: [],
-      sizes: [],
       priceRange: { min: 0, max: 10000 },
     };
   }
 
   const products = data ?? [];
 
-  // Extract unique values
+  // Extract unique categories
   const categories = [...new Set(products.map((p) => p.category))].sort();
-  const brands = [...new Set(products.map((p) => p.brand))].sort();
-  const colors = [...new Set(products.map((p) => p.color))].sort();
-  const sizes = [...new Set(products.flatMap((p) => p.sizes || []))].sort(
-    (a, b) => {
-      // Sort sizes: XS, S, M, L, XL, XXL, then numeric
-      const sizeOrder = ["xxs", "xs", "s", "m", "l", "xl", "xxl", "xxxl"];
-      const aIndex = sizeOrder.indexOf(a.toLowerCase());
-      const bIndex = sizeOrder.indexOf(b.toLowerCase());
-      if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
-      if (aIndex !== -1) return -1;
-      if (bIndex !== -1) return 1;
-      return a.localeCompare(b, undefined, { numeric: true });
-    }
-  );
 
   const prices = products.map((p) => p.price);
   const priceRange = {
@@ -84,7 +61,7 @@ export async function getFilterOptions(): Promise<FilterOptions> {
     max: prices.length > 0 ? Math.ceil(Math.max(...prices)) : 10000,
   };
 
-  return { categories, brands, colors, sizes, priceRange };
+  return { categories, priceRange };
 }
 
 export async function getFilteredProducts(
@@ -97,16 +74,6 @@ export async function getFilteredProducts(
   // Apply category filter
   if (filters.categories && filters.categories.length > 0) {
     query = query.in("category", filters.categories);
-  }
-
-  // Apply brand filter
-  if (filters.brands && filters.brands.length > 0) {
-    query = query.in("brand", filters.brands);
-  }
-
-  // Apply color filter
-  if (filters.colors && filters.colors.length > 0) {
-    query = query.in("color", filters.colors);
   }
 
   // Apply price range
@@ -138,18 +105,7 @@ export async function getFilteredProducts(
     return [];
   }
 
-  let products = data ?? [];
-
-  // Filter by sizes (array contains - done client-side as Supabase array filtering is limited)
-  if (filters.sizes && filters.sizes.length > 0) {
-    products = products.filter((product) =>
-      filters.sizes!.some((size) =>
-        product.sizes.map((s: string) => s.toLowerCase()).includes(size.toLowerCase())
-      )
-    );
-  }
-
-  return products;
+  return data ?? [];
 }
 
 export async function getFeaturedProducts(): Promise<Product[]> {
