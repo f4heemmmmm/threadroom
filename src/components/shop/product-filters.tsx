@@ -192,12 +192,9 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
       )}
 
       {/* Filter panels - collapsible on all screen sizes */}
-      <div
-        className={cn(
-          "space-y-6 border-t border-border pt-6 lg:flex lg:items-start lg:gap-12 lg:space-y-0 lg:border-t-0 lg:pt-0",
-          isOpen ? "block lg:flex" : "hidden"
-        )}
-      >
+      {isOpen && (
+        <div className="space-y-6 border-t border-border pt-6 lg:flex lg:items-start lg:gap-12 lg:space-y-0 lg:border-t-0 lg:pt-0">
+
         {/* Category filter */}
         <FilterSection title="category">
           <div className="flex flex-wrap gap-2">
@@ -254,7 +251,8 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
             </div>
           </div>
         </FilterSection>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
