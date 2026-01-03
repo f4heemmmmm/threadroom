@@ -35,7 +35,7 @@ export function AddProductForm() {
       color: formData.get("color") as string,
       sizes: (formData.get("sizes") as string)
         .split(",")
-        .map((s) => s.trim())
+        .map((s) => s.trim().toUpperCase())
         .filter(Boolean),
       details: (formData.get("details") as string)
         .split("\n")

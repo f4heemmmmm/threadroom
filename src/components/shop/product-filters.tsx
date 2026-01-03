@@ -113,14 +113,23 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
   const minPriceRef = React.useRef<HTMLInputElement>(null);
   const maxPriceRef = React.useRef<HTMLInputElement>(null);
 
-  // Handle price range update
+  // Handle price range update with validation
   const handlePriceUpdate = React.useCallback(() => {
     const minPrice = minPriceRef.current?.value
       ? Number(minPriceRef.current.value)
       : undefined;
-    const maxPrice = maxPriceRef.current?.value
+    let maxPrice = maxPriceRef.current?.value
       ? Number(maxPriceRef.current.value)
       : undefined;
+
+    // Ensure max price is not below min price
+    if (minPrice !== undefined && maxPrice !== undefined && maxPrice < minPrice) {
+      maxPrice = minPrice;
+      if (maxPriceRef.current) {
+        maxPriceRef.current.value = String(maxPrice);
+      }
+    }
+
     updateFilters({ minPrice, maxPrice });
   }, [updateFilters]);
 
@@ -245,7 +254,7 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
                 type="number"
                 placeholder={String(options.priceRange.max)}
                 defaultValue={currentFilters.maxPrice ?? ""}
-                min={0}
+                min={currentFilters.minPrice ?? 0}
                 aria-label="Maximum price"
                 className="h-10 w-24 rounded-md border border-input bg-background pl-7 pr-3 text-sm focus-ring"
                 onBlur={handlePriceUpdate}

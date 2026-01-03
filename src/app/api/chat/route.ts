@@ -157,6 +157,17 @@ async function searchProducts(criteria: SearchCriteria): Promise<Product[]> {
 
   let query = supabase.from("products").select("*");
 
+  // If there's a text query, search in name and description first
+  // This takes priority to find the most relevant products
+  if (criteria.query) {
+    const searchTerm = criteria.query.toLowerCase().trim();
+    // Handle singular/plural: "pullovers" -> "pullover"
+    const searchBase = searchTerm.replace(/e?s$/, "");
+
+    // Search in name OR description using ilike
+    query = query.or(`name.ilike.%${searchTerm}%,name.ilike.%${searchBase}%,description.ilike.%${searchTerm}%,description.ilike.%${searchBase}%`);
+  }
+
   if (criteria.category) {
     query = query.ilike("category", `%${criteria.category}%`);
   }
@@ -184,28 +195,7 @@ async function searchProducts(criteria: SearchCriteria): Promise<Product[]> {
 
   let products = data || [];
 
-  if (criteria.query && products.length > 0) {
-    const queryLower = criteria.query.toLowerCase();
-    // Handle singular/plural: "blouses" -> "blouse", "blouse" -> "blouse"
-    const queryBase = queryLower.replace(/e?s$/, "");
-
-    products = products.filter((p) => {
-      const nameLower = p.name.toLowerCase();
-      const descLower = p.description.toLowerCase();
-      const nameBase = nameLower.replace(/e?s$/, "");
-
-      // Match query against name/description (handles plurals both ways)
-      return (
-        nameLower.includes(queryLower) ||
-        nameLower.includes(queryBase) ||
-        descLower.includes(queryLower) ||
-        descLower.includes(queryBase) ||
-        queryLower.includes(nameBase) ||
-        queryBase.includes(nameBase)
-      );
-    });
-  }
-
+  // Filter by size if specified (needs to check array, so done in JS)
   if (criteria.size && products.length > 0) {
     const sizeLower = criteria.size.toLowerCase();
     products = products.filter((p) =>
