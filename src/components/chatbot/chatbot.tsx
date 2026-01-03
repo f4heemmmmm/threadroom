@@ -127,7 +127,7 @@ export function Chatbot() {
     <>
       {/* chat window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-8 z-50 flex h-[700px] w-[480px] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+        <div className="fixed inset-4 z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:inset-auto sm:bottom-20 sm:right-4 sm:h-[500px] sm:w-[380px] md:bottom-24 md:right-8 md:w-[400px]">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <div className="flex items-center gap-2">
               <MessageCircle className="h-5 w-5 text-primary" />
@@ -264,7 +264,7 @@ export function Chatbot() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "fixed bottom-8 right-8 z-50 flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition-all",
+          "fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition-all sm:bottom-6 sm:right-6 md:bottom-8 md:right-8",
           "bg-primary text-primary-foreground hover:bg-primary/90",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         )}

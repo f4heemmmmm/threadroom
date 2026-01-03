@@ -52,9 +52,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
         back to collection
       </Link>
 
-      <div className="grid gap-8 md:grid-cols-[400px_1fr] md:gap-12 lg:gap-16">
+      <div className="grid gap-8 lg:grid-cols-[400px_1fr] lg:gap-12 xl:gap-16">
         {/* Image gallery */}
-        <div className="md:sticky md:top-8 md:self-start">
+        <div className="lg:sticky lg:top-24 lg:self-start">
           <ProductGallery
             images={product.images}
             productName={product.name}

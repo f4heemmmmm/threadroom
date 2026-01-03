@@ -13,11 +13,11 @@ export default async function HomePage() {
     <div className="flex flex-col">
 
       {/* hero section */}
-      <section className="flex flex-col items-center justify-center px-4 pt-24 pb-14 text-center">
-        <h1 className="text-5xl font-light tracking-tight md:text-6xl">
+      <section className="flex flex-col items-center justify-center px-4 pt-12 pb-10 text-center sm:pt-16 sm:pb-12 md:pt-24 md:pb-14">
+        <h1 className="text-3xl font-light tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
           things from my closet, for your closet.
         </h1>
-        <p className="mt-4 max-w-md text-muted-foreground text-lg italics">
+        <p className="mt-3 max-w-md text-sm text-muted-foreground sm:mt-4 sm:text-base md:text-lg">
           (my pathetic attempt to clear out my closet)
         </p>
         <Link

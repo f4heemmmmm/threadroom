@@ -16,7 +16,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
   return (
     <div
       className={cn(
-        "group flex w-72 flex-shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-card",
+        "group flex w-full flex-shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-card sm:w-72",
         className
       )}
     >
