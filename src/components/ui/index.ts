@@ -13,6 +13,15 @@ export {
 export { Carousel } from "./carousel";
 export { Spinner } from "./spinner";
 export { ConfirmDialog } from "./confirm-dialog";
+export {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+  DialogClose,
+} from "./dialog";
 export { EmptyState } from "./empty-state";
 export {
   Skeleton,

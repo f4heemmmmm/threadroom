@@ -7,3 +7,4 @@ export { AddProductButton } from "./add-product-button";
 export { AddProductForm } from "./add-product-form";
 export { EditProductForm } from "./edit-product-form";
 export { ImageInput } from "./image-input";
+export { ImportProductsDialog } from "./import-products-dialog";

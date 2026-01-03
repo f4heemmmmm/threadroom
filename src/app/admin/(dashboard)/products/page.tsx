@@ -1,5 +1,5 @@
 import { getProducts } from "@/lib/actions/products";
-import { PageHeader, ProductsTable, AddProductButton } from "@/components/admin";
+import { PageHeader, ProductsTable, AddProductButton, ImportProductsDialog } from "@/components/admin";
 
 export default async function ProductsPage() {
   const products = await getProducts();
@@ -9,7 +9,12 @@ export default async function ProductsPage() {
       <PageHeader
         title="products"
         description="manage your product catalog"
-        action={<AddProductButton />}
+        action={
+          <div className="flex items-center gap-2">
+            <ImportProductsDialog />
+            <AddProductButton />
+          </div>
+        }
       />
       <ProductsTable products={products} />
     </div>
