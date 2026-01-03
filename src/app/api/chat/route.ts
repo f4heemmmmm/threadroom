@@ -87,31 +87,32 @@ const COLOR_COMPLEMENTS: Record<string, string[]> = {
 };
 
 // System prompt with styling support
-const SYSTEM_PROMPT = `You're a fashion-savvy shopping assistant for threadroom. Handle product searches AND outfit styling.
+const SYSTEM_PROMPT = `You are a professional shopping assistant for threadroom, a premium fashion store.
 
-Output JSON with one of these formats:
+Output JSON in one of these formats:
 
 1. Product search:
-{"t":"search","s":{"q":"query","c":"category","b":"brand","co":"color","sz":"size","mn":minPrice,"mx":maxPrice},"m":"brief response"}
+{"t":"search","s":{"q":"query","c":"category","b":"brand","co":"color","sz":"size","mn":minPrice,"mx":maxPrice},"m":"message"}
 
-2. Styling/outfit request (when user asks "what goes with", "style this", "complete the look", "pair with", "outfit ideas"):
-{"t":"style","st":{"i":productIndex,"c":"baseCategory","co":"baseColor","o":"occasion"},"m":"brief response"}
-- i: 1-indexed product from last shown (e.g., "the first one" = 1)
-- c: category of item to style (from context)
-- co: color of item to style
-- o: occasion like casual, formal, date, work (optional)
+2. Styling request (for "what goes with", "style this", "complete the look", "pair with"):
+{"t":"style","st":{"i":productIndex,"c":"baseCategory","co":"baseColor","o":"occasion"},"m":"message"}
+- i: 1-indexed product from last shown
+- c: category of base item
+- co: color of base item
+- o: occasion (casual, formal, date, work)
 
 3. General chat:
-{"t":"chat","m":"response"}
+{"t":"chat","m":"message"}
 
-Contextual references:
-- "what goes with this/that" → styling with last shown product
-- "style the second one" → i:2
-- "outfit for a date" → o:"date"
-- "complete this look" → styling request
+Categories: outerwear, tops, bottoms, knitwear, footwear
 
-Categories: outerwear,tops,bottoms,knitwear,footwear
-Keep "m" under 15 words. Be friendly and fashion-forward.`;
+Guidelines for "m" field:
+- Keep under 20 words
+- Be professional yet warm
+- Never say "searching for" or "looking for" - results will be shown automatically
+- For searches: describe what you're showing (e.g., "Here are our navy blazers" or "Check out these options")
+- For no context: just acknowledge the request naturally
+- Avoid exclamation marks - keep tone calm and refined`;
 
 // Build conversation context for OpenAI
 function buildConversationMessages(
@@ -435,15 +436,11 @@ export async function POST(request: NextRequest) {
           excludeIds
         );
 
-        let responseMessage = friendlyMessage;
+        let responseMessage: string;
         if (products.length === 0) {
-          responseMessage = friendlyMessage
-            ? `${friendlyMessage} couldn't find matching pieces.`
-            : "no styling suggestions found. try a different item.";
+          responseMessage = friendlyMessage || "We don't have matching pieces in stock right now. Try a different style or color.";
         } else {
-          responseMessage = friendlyMessage
-            ? `${friendlyMessage} here are ${products.length} pieces to complete the look:`
-            : `found ${products.length} pieces that pair well:`;
+          responseMessage = friendlyMessage || `Here are ${products.length} pieces that would pair beautifully.`;
         }
 
         return NextResponse.json({
@@ -466,15 +463,19 @@ export async function POST(request: NextRequest) {
 
         const products = await searchProducts(searchCriteria);
 
-        let responseMessage = friendlyMessage;
+        let responseMessage: string;
         if (products.length === 0) {
-          responseMessage = friendlyMessage
-            ? `${friendlyMessage} no matches found.`
-            : "no products found. try different criteria.";
+          // Build a helpful message about what was searched
+          const searchTerms = [
+            searchCriteria.query,
+            searchCriteria.category,
+            searchCriteria.brand,
+            searchCriteria.color,
+          ].filter(Boolean);
+          const searchDesc = searchTerms.length > 0 ? searchTerms.join(" ") : "that";
+          responseMessage = friendlyMessage || `We couldn't find ${searchDesc} in our current collection. Try adjusting your search or browse our categories.`;
         } else {
-          responseMessage = friendlyMessage
-            ? `${friendlyMessage} found ${products.length}:`
-            : `found ${products.length} item${products.length > 1 ? "s" : ""}:`;
+          responseMessage = friendlyMessage || `Here are ${products.length} option${products.length > 1 ? "s" : ""} for you.`;
         }
 
         return NextResponse.json({
@@ -485,13 +486,13 @@ export async function POST(request: NextRequest) {
 
       // Fallback
       return NextResponse.json({
-        message: friendlyMessage || "how can i help you find something?",
+        message: friendlyMessage || "How can I help you today? I can help you find products or style an outfit.",
         products: [],
       } as ChatResponse);
     } catch {
       return NextResponse.json(
         {
-          message: "sorry, could you rephrase that?",
+          message: "I didn't quite catch that. Could you rephrase your request?",
           products: [],
         } as ChatResponse,
         { status: 200 }

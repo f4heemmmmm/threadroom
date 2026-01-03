@@ -26,7 +26,7 @@ export function Chatbot() {
     {
       id: "welcome",
       role: "assistant",
-      content: "hi! i'm your shopping assistant. what help do you need today!",
+      content: "Welcome to threadroom. I can help you find products or put together an outfit. What are you looking for?",
     },
   ]);
   const [input, setInput] = React.useState("");
@@ -111,7 +111,7 @@ export function Chatbot() {
         {
           id: (Date.now() + 1).toString(),
           role: "assistant",
-          content: "sorry, something went wrong. please try again.",
+          content: "Something went wrong on our end. Please try again in a moment.",
         },
       ]);
     } finally {
