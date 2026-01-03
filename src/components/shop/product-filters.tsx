@@ -132,7 +132,6 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
           variant="outline"
           size="sm"
           onClick={() => setIsOpen(!isOpen)}
-          className="lg:hidden"
         >
           <SlidersHorizontal className="mr-2 h-4 w-4" />
           filters
@@ -141,6 +140,12 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
               {activeFilterCount}
             </span>
           )}
+          <ChevronDown
+            className={cn(
+              "ml-2 h-4 w-4 transition-transform",
+              isOpen && "rotate-180"
+            )}
+          />
         </Button>
 
         {/* Sort dropdown */}
@@ -186,11 +191,11 @@ export function ProductFilters({ options, className }: ProductFiltersProps) {
         </div>
       )}
 
-      {/* Filter panels - desktop always visible, mobile collapsible */}
+      {/* Filter panels - collapsible on all screen sizes */}
       <div
         className={cn(
           "space-y-6 border-t border-border pt-6 lg:flex lg:items-start lg:gap-12 lg:space-y-0 lg:border-t-0 lg:pt-0",
-          isOpen ? "block" : "hidden lg:flex"
+          isOpen ? "block lg:flex" : "hidden"
         )}
       >
         {/* Category filter */}
