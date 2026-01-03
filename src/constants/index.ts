@@ -5,4 +5,5 @@ export {
   METADATA,
   ERROR_MESSAGES,
   PAGINATION,
+  PLACEHOLDER_IMAGE,
 } from "./app";

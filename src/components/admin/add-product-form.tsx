@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { ROUTES } from "@/constants";
+import { ROUTES, PLACEHOLDER_IMAGE } from "@/constants";
 import { BackLink } from "./back-link";
 import { ImageInput } from "./image-input";
 import { useRouter } from "next/navigation";
@@ -18,12 +18,6 @@ export function AddProductForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
-
-    if (!imageUrl) {
-      setError("please add an image");
-      return;
-    }
-
     setIsSubmitting(true);
 
     const formData = new FormData(e.currentTarget);
@@ -34,7 +28,7 @@ export function AddProductForm() {
       original_price: formData.get("original_price")
         ? parseFloat(formData.get("original_price") as string)
         : null,
-      image: imageUrl,
+      image: imageUrl || PLACEHOLDER_IMAGE,
       description: formData.get("description") as string,
       category: formData.get("category") as string,
       brand: formData.get("brand") as string,
@@ -187,7 +181,7 @@ export function AddProductForm() {
         <div className="space-y-2">
           {/* image */}
           <label className="text-sm font-semibold text-muted-foreground">
-            image *
+            image (optional)
           </label>
           <ImageInput
             value={imageUrl}

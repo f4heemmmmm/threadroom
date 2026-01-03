@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { ROUTES } from "@/constants";
+import { ROUTES, PLACEHOLDER_IMAGE } from "@/constants";
 import type { Product } from "@/types";
 import { InquiryButton } from "@/components/chat";
 
@@ -25,19 +25,13 @@ export function ProductCard({ product, className }: ProductCardProps) {
         className="relative aspect-[3/4] w-full overflow-hidden bg-muted"
       >
         {/* image */}
-        {product.image ? (
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw, 288px"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-muted-foreground">
-            <span className="text-xs">no image</span>
-          </div>
-        )}
+        <Image
+          src={product.image || PLACEHOLDER_IMAGE}
+          alt={product.name}
+          fill
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          sizes="(max-width: 768px) 100vw, 288px"
+        />
 
         {/* discount badge */}
         {hasDiscount && (

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { PLACEHOLDER_IMAGE } from "@/constants";
 
 interface ProductGalleryProps {
   images: string[];
@@ -12,16 +13,8 @@ interface ProductGalleryProps {
 export function ProductGallery({ images, productName }: ProductGalleryProps) {
   const [selectedIndex, setSelectedIndex] = React.useState(0);
 
-  const displayImages = images.length > 0 ? images : [];
+  const displayImages = images.length > 0 ? images : [PLACEHOLDER_IMAGE];
   const selectedImage = displayImages[selectedIndex];
-
-  if (displayImages.length === 0) {
-    return (
-      <div className="flex aspect-[4/5] max-h-[500px] w-full items-center justify-center rounded-lg bg-muted">
-        <span className="text-sm text-muted-foreground">no image available</span>
-      </div>
-    );
-  }
 
   return (
     <div className="flex flex-col gap-4">

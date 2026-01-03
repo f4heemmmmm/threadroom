@@ -6,7 +6,7 @@ import { Button, Input, Textarea } from "@/components/ui";
 import { updateProduct, type UpdateProductInput } from "@/lib/actions/products";
 import { BackLink } from "./back-link";
 import { ImageInput } from "./image-input";
-import { ROUTES } from "@/constants";
+import { ROUTES, PLACEHOLDER_IMAGE } from "@/constants";
 import { toast } from "sonner";
 import type { Product } from "@/types";
 
@@ -23,12 +23,6 @@ export function EditProductForm({ product }: EditProductFormProps) {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
-
-    if (!imageUrl) {
-      setError("please add an image");
-      return;
-    }
-
     setIsSubmitting(true);
 
     const formData = new FormData(e.currentTarget);
@@ -39,7 +33,7 @@ export function EditProductForm({ product }: EditProductFormProps) {
       original_price: formData.get("original_price")
         ? parseFloat(formData.get("original_price") as string)
         : null,
-      image: imageUrl,
+      image: imageUrl || PLACEHOLDER_IMAGE,
       description: formData.get("description") as string,
       category: formData.get("category") as string,
       brand: formData.get("brand") as string,
@@ -190,7 +184,7 @@ export function EditProductForm({ product }: EditProductFormProps) {
 
         <div className="space-y-2">
           <label className="text-sm text-muted-foreground">
-            image *
+            image (optional)
           </label>
           <ImageInput
             value={imageUrl}
