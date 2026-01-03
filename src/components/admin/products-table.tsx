@@ -77,9 +77,6 @@ export function ProductsTable({ products }: ProductsTableProps) {
               <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
                 price
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
-                status
-              </th>
               <th className="px-4 py-3 text-right text-xs font-medium text-muted-foreground">
                 actions
               </th>
@@ -126,17 +123,6 @@ export function ProductsTable({ products }: ProductsTableProps) {
                       </span>
                     )}
                   </div>
-                </td>
-                <td className="px-4 py-3">
-                  <span
-                    className={`inline-flex rounded-full px-2 py-0.5 text-xs ${
-                      product.in_stock
-                        ? "bg-green-500/10 text-green-500"
-                        : "bg-red-500/10 text-red-500"
-                    }`}
-                  >
-                    {product.in_stock ? "in stock" : "out of stock"}
-                  </span>
                 </td>
                 <td className="px-4 py-3 text-right">
                   <Button
