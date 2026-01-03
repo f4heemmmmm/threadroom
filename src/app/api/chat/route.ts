@@ -1,7 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { createClient } from "@/lib/supabase/server";
+import { checkRateLimit, validateArrayIndex } from "@/lib/security";
 import type { Product } from "@/types";
+
+// Rate limiting configuration (OWASP A04:2021 - Insecure Design)
+const RATE_LIMIT_CONFIG = {
+  maxRequests: 20, // Max requests per window
+  windowMs: 60 * 1000, // 1 minute window
+};
+
+// Max message length to prevent abuse
+const MAX_MESSAGE_LENGTH = 1000;
+const MAX_HISTORY_LENGTH = 20;
 
 // Lazy initialize OpenAI client to avoid build-time errors
 let openaiClient: OpenAI | null = null;
@@ -295,14 +306,55 @@ async function searchComplementaryProducts(
 
 export async function POST(request: NextRequest) {
   try {
-    const { message, history = [] } = await request.json();
+    // Rate limiting by IP (OWASP A04:2021)
+    const clientIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip") ||
+      "unknown";
+    const rateLimitKey = `chat:${clientIp}`;
+    const rateLimit = checkRateLimit(rateLimitKey, RATE_LIMIT_CONFIG);
 
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests. Please try again later." },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": Math.ceil((rateLimit.resetAt - Date.now()) / 1000).toString(),
+            "X-RateLimit-Remaining": "0",
+          },
+        }
+      );
+    }
+
+    const body = await request.json();
+    const { message, history = [] } = body;
+
+    // Input validation (OWASP A03:2021 - Injection)
     if (!message || typeof message !== "string") {
       return NextResponse.json(
         { error: "Message is required" },
         { status: 400 }
       );
     }
+
+    // Message length validation
+    if (message.length > MAX_MESSAGE_LENGTH) {
+      return NextResponse.json(
+        { error: `Message too long. Maximum ${MAX_MESSAGE_LENGTH} characters.` },
+        { status: 400 }
+      );
+    }
+
+    // Validate history is an array
+    if (!Array.isArray(history)) {
+      return NextResponse.json(
+        { error: "Invalid history format" },
+        { status: 400 }
+      );
+    }
+
+    // Limit history length to prevent abuse
+    const sanitizedHistory = history.slice(-MAX_HISTORY_LENGTH);
 
     if (!process.env.OPENAI_API_KEY) {
       return NextResponse.json(
@@ -311,7 +363,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const conversationMessages = buildConversationMessages(history);
+    const conversationMessages = buildConversationMessages(sanitizedHistory);
     conversationMessages.push({ role: "user", content: message });
 
     const openai = getOpenAIClient();
@@ -363,12 +415,16 @@ export async function POST(request: NextRequest) {
         const excludeIds: string[] = [];
 
         if (styling.baseProductIndex) {
-          const lastProducts = getLastShownProducts(history);
-          if (lastProducts && lastProducts[styling.baseProductIndex - 1]) {
-            const baseProduct = lastProducts[styling.baseProductIndex - 1];
-            baseCategory = baseProduct.category || baseCategory;
-            baseColor = baseProduct.color || baseColor;
-            excludeIds.push(baseProduct.id);
+          const lastProducts = getLastShownProducts(sanitizedHistory);
+          if (lastProducts && lastProducts.length > 0) {
+            // Validate array index to prevent out-of-bounds access (OWASP A03:2021)
+            const safeIndex = validateArrayIndex(styling.baseProductIndex, lastProducts.length);
+            if (safeIndex >= 0) {
+              const baseProduct = lastProducts[safeIndex];
+              baseCategory = baseProduct.category || baseCategory;
+              baseColor = baseProduct.color || baseColor;
+              excludeIds.push(baseProduct.id);
+            }
           }
         }
 

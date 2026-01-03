@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button, Input } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
+import { validateImageUrl } from "@/lib/security";
 
 interface ImageInputProps {
   value: string;
@@ -28,14 +29,57 @@ export function ImageInput({ value, onChange, disabled }: ImageInputProps) {
   const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newUrl = e.target.value;
     setUrlInput(newUrl);
-    onChange(newUrl);
+
+    // Only validate and propagate if URL is empty or valid (OWASP A03:2021)
+    if (!newUrl.trim()) {
+      onChange("");
+      return;
+    }
+
+    const validation = validateImageUrl(newUrl);
+    if (validation.isValid) {
+      onChange(validation.sanitizedUrl);
+    } else {
+      // Show error but keep the input for user to fix
+      toast.error(validation.error || "Invalid URL");
+    }
+  };
+
+  // Validate image file by checking magic bytes (OWASP A03:2021 - Injection)
+  const validateImageFile = async (file: File): Promise<boolean> => {
+    const allowedSignatures: Record<string, number[][]> = {
+      "image/jpeg": [[0xff, 0xd8, 0xff]],
+      "image/png": [[0x89, 0x50, 0x4e, 0x47]],
+      "image/gif": [[0x47, 0x49, 0x46, 0x38]],
+      "image/webp": [[0x52, 0x49, 0x46, 0x46]], // RIFF header (WEBP uses RIFF container)
+    };
+
+    const buffer = await file.slice(0, 12).arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+
+    for (const [mimeType, signatures] of Object.entries(allowedSignatures)) {
+      for (const signature of signatures) {
+        if (signature.every((byte, index) => bytes[index] === byte)) {
+          // Additional check for WEBP: verify WEBP marker after RIFF
+          if (mimeType === "image/webp") {
+            const webpMarker = [0x57, 0x45, 0x42, 0x50]; // "WEBP"
+            if (!webpMarker.every((byte, index) => bytes[8 + index] === byte)) {
+              continue;
+            }
+          }
+          return true;
+        }
+      }
+    }
+
+    return false;
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate file type
+    // Validate MIME type first (can be spoofed, but quick check)
     if (!file.type.startsWith("image/")) {
       toast.error("please select an image file");
       return;
@@ -44,6 +88,13 @@ export function ImageInput({ value, onChange, disabled }: ImageInputProps) {
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
       toast.error("image must be less than 5MB");
+      return;
+    }
+
+    // Validate actual file content via magic bytes (prevents MIME spoofing)
+    const isValidImage = await validateImageFile(file);
+    if (!isValidImage) {
+      toast.error("invalid image file. please use JPG, PNG, GIF, or WEBP");
       return;
     }
 

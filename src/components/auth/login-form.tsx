@@ -5,6 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/store/use-auth-store";
+import { validateRedirectUrl } from "@/lib/security";
+
+// Allowed redirect paths after admin login (security: prevents open redirect)
+const ALLOWED_ADMIN_PATHS = ["/admin"];
 
 export function LoginForm() {
   const router = useRouter();
@@ -15,7 +19,12 @@ export function LoginForm() {
   const [password, setPassword] = React.useState("");
   const [error, setError] = React.useState("");
 
-  const callbackUrl = searchParams.get("callbackUrl") || "/admin";
+  // Validate callback URL to prevent open redirect attacks (OWASP A01:2021)
+  const callbackUrl = validateRedirectUrl(
+    searchParams.get("callbackUrl"),
+    "/admin",
+    ALLOWED_ADMIN_PATHS
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

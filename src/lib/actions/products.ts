@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { ROUTES } from "@/constants";
+import { validateImageUrl, validateNumber } from "@/lib/security";
 import type { Product } from "@/types";
 
 export async function getProducts(): Promise<Product[]> {
@@ -187,18 +188,37 @@ export async function createProduct(
   if (!input.description?.trim()) {
     return { success: false, error: "Description is required" };
   }
-  if (!input.image?.trim()) {
+  // Validate image URL (OWASP A03:2021 - Injection / SSRF prevention)
+  const imageValidation = validateImageUrl(input.image);
+  if (!imageValidation.isValid) {
+    return { success: false, error: imageValidation.error || "Invalid image URL" };
+  }
+  if (!imageValidation.sanitizedUrl) {
     return { success: false, error: "Image URL is required" };
+  }
+
+  // Validate price is a valid number (OWASP A03:2021)
+  const priceValidation = validateNumber(input.price, { min: 0.01, max: 1000000 });
+  if (!priceValidation.isValid) {
+    return { success: false, error: "Invalid price value" };
+  }
+
+  // Validate original_price if provided
+  if (input.original_price !== undefined && input.original_price !== null) {
+    const originalPriceValidation = validateNumber(input.original_price, { min: 0, max: 1000000 });
+    if (!originalPriceValidation.isValid) {
+      return { success: false, error: "Invalid original price value" };
+    }
   }
 
   const { data, error } = await supabase
     .from("products")
     .insert({
       name: input.name.trim().toLowerCase(),
-      price: input.price,
+      price: priceValidation.value,
       original_price: input.original_price || null,
-      image: input.image.trim(),
-      images: input.images || [input.image.trim()],
+      image: imageValidation.sanitizedUrl,
+      images: input.images || [imageValidation.sanitizedUrl],
       description: input.description.trim(),
       details: input.details || [],
       category: input.category.trim().toLowerCase(),
@@ -262,19 +282,34 @@ export async function updateProduct(
     updateData.name = input.name.trim().toLowerCase();
   }
   if (input.price !== undefined) {
-    if (input.price <= 0) {
-      return { success: false, error: "Valid price is required" };
+    // Validate price is a valid number (OWASP A03:2021)
+    const priceValidation = validateNumber(input.price, { min: 0.01, max: 1000000 });
+    if (!priceValidation.isValid) {
+      return { success: false, error: "Invalid price value" };
     }
-    updateData.price = input.price;
+    updateData.price = priceValidation.value;
   }
   if (input.original_price !== undefined) {
-    updateData.original_price = input.original_price || null;
+    if (input.original_price !== null) {
+      const originalPriceValidation = validateNumber(input.original_price, { min: 0, max: 1000000 });
+      if (!originalPriceValidation.isValid) {
+        return { success: false, error: "Invalid original price value" };
+      }
+      updateData.original_price = originalPriceValidation.value;
+    } else {
+      updateData.original_price = null;
+    }
   }
   if (input.image !== undefined) {
-    if (!input.image.trim()) {
+    // Validate image URL (OWASP A03:2021 - Injection / SSRF prevention)
+    const imageValidation = validateImageUrl(input.image);
+    if (!imageValidation.isValid) {
+      return { success: false, error: imageValidation.error || "Invalid image URL" };
+    }
+    if (!imageValidation.sanitizedUrl) {
       return { success: false, error: "Image URL is required" };
     }
-    updateData.image = input.image.trim();
+    updateData.image = imageValidation.sanitizedUrl;
   }
   if (input.images !== undefined) {
     updateData.images = input.images;
