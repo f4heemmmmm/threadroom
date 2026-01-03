@@ -6,18 +6,21 @@ import { Button } from "@/components/ui";
 
 interface MessageInputProps {
   onSend: (content: string) => Promise<void>;
+  onTypingChange?: (isTyping: boolean) => void;
   disabled?: boolean;
   placeholder?: string;
 }
 
 export function MessageInput({
   onSend,
+  onTypingChange,
   disabled = false,
   placeholder = "type a message...",
 }: MessageInputProps) {
   const [content, setContent] = React.useState("");
   const [isSending, setIsSending] = React.useState(false);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const wasTypingRef = React.useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,11 +47,28 @@ export function MessageInput({
   };
 
   const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setContent(e.target.value);
+    const newContent = e.target.value;
+    setContent(newContent);
+
+    // Handle typing indicator
+    const isTyping = newContent.trim().length > 0;
+    if (isTyping !== wasTypingRef.current) {
+      wasTypingRef.current = isTyping;
+      onTypingChange?.(isTyping);
+    }
+
     const textarea = e.target;
     textarea.style.height = "auto";
     textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`;
   };
+
+  // Clear typing indicator when message is sent
+  React.useEffect(() => {
+    if (content === "" && wasTypingRef.current) {
+      wasTypingRef.current = false;
+      onTypingChange?.(false);
+    }
+  }, [content, onTypingChange]);
 
   return (
     <form onSubmit={handleSubmit} className="flex items-end gap-2">

@@ -5,6 +5,9 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { MessageInput } from "./message-input";
 import { MessageBubble } from "./message-bubble";
+import { TypingIndicator } from "./typing-indicator";
+import { OnlineStatus } from "./online-status";
+import { useRealtimeChat } from "@/hooks";
 import type { MessageWithSender } from "@/types";
 import { sendMessage, markMessagesAsRead } from "@/lib/actions/chat";
 
@@ -12,6 +15,7 @@ interface ChatWindowProps {
   conversationId: string;
   initialMessages: MessageWithSender[];
   currentUserId: string;
+  currentUserEmail: string;
   isAdmin?: boolean;
 }
 
@@ -19,11 +23,33 @@ export function ChatWindow({
   conversationId,
   initialMessages,
   currentUserId,
+  currentUserEmail,
   isAdmin = false,
 }: ChatWindowProps) {
   const router = useRouter();
   const [messages, setMessages] = React.useState(initialMessages);
+  const [typingUsers, setTypingUsers] = React.useState<{ id: string; email: string; isTyping: boolean }[]>([]);
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
+
+  // Handle new real-time message
+  const handleNewMessage = React.useCallback((message: MessageWithSender) => {
+    setMessages((prev) => {
+      // Prevent duplicates
+      if (prev.some((m) => m.id === message.id)) {
+        return prev;
+      }
+      return [...prev, message];
+    });
+  }, []);
+
+  // Set up real-time subscription
+  const { isConnected, onlineUsers, sendTypingIndicator } = useRealtimeChat({
+    conversationId,
+    currentUserId,
+    isAdmin,
+    onNewMessage: handleNewMessage,
+    onTypingChange: setTypingUsers,
+  });
 
   React.useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -33,7 +59,18 @@ export function ChatWindow({
     markMessagesAsRead(conversationId);
   }, [conversationId]);
 
+  // Handle typing indicator
+  const handleTypingChange = React.useCallback(
+    (isTyping: boolean) => {
+      sendTypingIndicator(isTyping, currentUserEmail);
+    },
+    [sendTypingIndicator, currentUserEmail]
+  );
+
   const handleSend = async (content: string) => {
+    // Stop typing indicator
+    sendTypingIndicator(false, currentUserEmail);
+
     const result = await sendMessage(conversationId, content);
 
     if (!result.success) {
@@ -68,6 +105,12 @@ export function ChatWindow({
 
   return (
     <div className="flex h-full flex-col">
+      {/* Online status header */}
+      <div className="border-b border-border px-6 py-2">
+        <OnlineStatus isConnected={isConnected} onlineUsers={onlineUsers} />
+      </div>
+
+      {/* Messages area */}
       <div className="flex-1 space-y-1 overflow-y-auto py-4 px-6">
         {messages.length === 0 ? (
           <div className="flex h-full items-center justify-center">
@@ -96,8 +139,12 @@ export function ChatWindow({
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Typing indicator */}
+      <TypingIndicator typingUsers={typingUsers} />
+
+      {/* Message input */}
       <div className="border-t border-border p-4">
-        <MessageInput onSend={handleSend} />
+        <MessageInput onSend={handleSend} onTypingChange={handleTypingChange} />
       </div>
     </div>
   );

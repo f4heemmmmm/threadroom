@@ -52,6 +52,13 @@ export default async function ChatConversationPage({
     notFound();
   }
 
+  // Get user profile for email
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("email")
+    .eq("id", user.id)
+    .single();
+
   const messages = await getConversationMessages(conversationId);
 
   return (
@@ -99,6 +106,7 @@ export default async function ChatConversationPage({
           conversationId={conversationId}
           initialMessages={messages}
           currentUserId={user.id}
+          currentUserEmail={profile?.email || user.email || "unknown"}
         />
       </div>
     </div>

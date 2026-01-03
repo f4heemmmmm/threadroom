@@ -43,10 +43,10 @@ export default async function AdminChatConversationPage({
     notFound();
   }
 
-  // Verify admin
+  // Verify admin and get email
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, email")
     .eq("id", user.id)
     .single();
 
@@ -105,6 +105,7 @@ export default async function AdminChatConversationPage({
           conversationId={conversationId}
           initialMessages={messages}
           currentUserId={user.id}
+          currentUserEmail={profile?.email || user.email || "admin"}
           isAdmin
         />
       </div>
