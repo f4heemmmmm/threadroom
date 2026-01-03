@@ -1,0 +1,10 @@
+export { Sidebar } from "./sidebar";
+export { StatsCard } from "./stats-card";
+export { EmptyState } from "./empty-state";
+export { PageHeader } from "./page-header";
+export { BackLink } from "./back-link";
+export { ProductsTable } from "./products-table";
+export { AddProductButton } from "./add-product-button";
+export { AddProductForm } from "./add-product-form";
+export { EditProductForm } from "./edit-product-form";
+export { ImageInput } from "./image-input";
