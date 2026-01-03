@@ -438,7 +438,10 @@ export async function POST(request: NextRequest) {
 
         let responseMessage: string;
         if (products.length === 0) {
-          responseMessage = friendlyMessage || "We don't have matching pieces in stock right now. Try a different style or color.";
+          // Always override AI message when no results
+          responseMessage = baseColor
+            ? `We don't have pieces that pair with ${baseColor} ${baseCategory || "items"} right now. Try a different color or style.`
+            : "We don't have matching pieces in stock right now. Try a different style or browse our full collection.";
         } else {
           responseMessage = friendlyMessage || `Here are ${products.length} pieces that would pair beautifully.`;
         }
@@ -465,15 +468,30 @@ export async function POST(request: NextRequest) {
 
         let responseMessage: string;
         if (products.length === 0) {
-          // Build a helpful message about what was searched
+          // Build a helpful message with suggestions
           const searchTerms = [
             searchCriteria.query,
             searchCriteria.category,
             searchCriteria.brand,
             searchCriteria.color,
           ].filter(Boolean);
+
+          // Suggest alternatives based on what was searched
+          const suggestions: Record<string, string> = {
+            jeans: "trousers or chinos",
+            tops: "knitwear or outerwear",
+            bottoms: "tops or footwear",
+            outerwear: "knitwear or tops",
+            knitwear: "tops or outerwear",
+            footwear: "bottoms or accessories",
+          };
+
+          const category = searchCriteria.category?.toLowerCase() || searchCriteria.query?.toLowerCase() || "";
+          const suggestion = suggestions[category] || "a different category";
           const searchDesc = searchTerms.length > 0 ? searchTerms.join(" ") : "that";
-          responseMessage = friendlyMessage || `We couldn't find ${searchDesc} in our current collection. Try adjusting your search or browse our categories.`;
+
+          // Always override AI message when no results (don't say "here are options" with nothing to show)
+          responseMessage = `We don't have ${searchDesc} in stock right now. Try browsing ${suggestion} instead.`;
         } else {
           responseMessage = friendlyMessage || `Here are ${products.length} option${products.length > 1 ? "s" : ""} for you.`;
         }
