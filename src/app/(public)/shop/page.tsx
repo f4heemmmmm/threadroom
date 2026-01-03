@@ -66,7 +66,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
 
       {/* Products grid */}
       {products.length > 0 ? (
-        <div className="grid grid-cols-2 gap-3 gap-y-6 sm:gap-6 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-6">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} className="w-full" />
           ))}
