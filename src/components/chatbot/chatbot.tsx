@@ -136,7 +136,7 @@ export function Chatbot() {
 
       {/* chat window */}
       {isOpen && (
-        <div className="fixed inset-4 z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:inset-auto sm:bottom-20 sm:right-4 sm:h-[500px] sm:w-[380px] md:bottom-24 md:right-8 md:w-[400px]">
+        <div className="fixed bottom-20 left-4 right-4 top-4 z-50 flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:bottom-20 sm:left-auto sm:right-4 sm:top-auto sm:h-[500px] sm:w-[380px] md:bottom-24 md:right-8 md:w-[400px]">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <div className="flex items-center gap-2">
               <MessageCircle className="h-5 w-5 text-primary" />
