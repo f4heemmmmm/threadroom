@@ -42,17 +42,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
     : 0;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Back link */}
       <Link
         href={ROUTES.HOME}
-        className="mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground sm:mb-8"
       >
         <ArrowLeft className="h-4 w-4" />
         back to collection
       </Link>
 
-      <div className="grid gap-8 lg:grid-cols-[400px_1fr] lg:gap-12 xl:gap-16">
+      <div className="grid gap-8 lg:grid-cols-[minmax(320px,420px)_1fr] lg:gap-12 xl:gap-16">
         {/* Image gallery */}
         <div className="lg:sticky lg:top-24 lg:self-start">
           <ProductGallery
@@ -62,73 +62,89 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
 
         {/* Product info */}
-        <div className="flex flex-col">
-          {/* Brand */}
-          <span className="text-sm text-muted-foreground">{product.brand}</span>
-
-          {/* Name */}
-          <h1 className="mt-1 text-2xl font-light tracking-tight md:text-3xl">
-            {product.name}
-          </h1>
-
-          {/* Price */}
-          <div className="mt-4 flex items-baseline gap-3">
-            <span className="text-2xl">${product.price.toLocaleString()}</span>
-            {hasDiscount && (
-              <>
-                <span className="text-lg text-muted-foreground line-through">
-                  ${product.original_price?.toLocaleString()}
-                </span>
-                <span className="rounded bg-destructive px-2 py-0.5 text-xs text-destructive-foreground">
-                  {discountPercentage}% off
-                </span>
-              </>
-            )}
+        <div className="flex flex-col space-y-6">
+          {/* Header: Brand & Name */}
+          <div>
+            <span className="text-sm uppercase tracking-wide text-muted-foreground">
+              {product.brand}
+            </span>
+            <h1 className="mt-1 text-2xl font-light tracking-tight md:text-3xl lg:text-4xl">
+              {product.name}
+            </h1>
           </div>
 
-          {/* Stock status */}
-          <div className="mt-4 flex items-center gap-2">
-            {product.in_stock ? (
-              <>
-                <Check className="h-4 w-4 text-green-500" />
-                <span className="text-sm text-green-500">in stock</span>
-              </>
-            ) : (
-              <>
-                <X className="h-4 w-4 text-destructive" />
-                <span className="text-sm text-destructive">out of stock</span>
-              </>
-            )}
-          </div>
-
-          {/* Color */}
-          <div className="mt-6">
-            <span className="text-sm text-muted-foreground">color</span>
-            <p className="mt-1 text-sm">{product.color}</p>
-          </div>
-
-          {/* Sizes */}
-          {product.sizes.length > 0 && (
-            <div className="mt-6">
-              <span className="text-sm text-muted-foreground">
-                available sizes
+          {/* Price & Stock */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-baseline gap-3">
+              <span className="text-2xl font-medium">
+                ${product.price.toLocaleString()}
               </span>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {product.sizes.map((size) => (
-                  <span
-                    key={size}
-                    className="rounded-md border border-border bg-card px-3 py-1.5 text-sm"
-                  >
-                    {size}
+              {hasDiscount && (
+                <>
+                  <span className="text-lg text-muted-foreground line-through">
+                    ${product.original_price?.toLocaleString()}
                   </span>
-                ))}
-              </div>
+                  <span className="rounded bg-destructive px-2 py-0.5 text-xs font-medium text-destructive-foreground">
+                    {discountPercentage}% off
+                  </span>
+                </>
+              )}
             </div>
-          )}
+
+            <div className="flex items-center gap-2">
+              {product.in_stock ? (
+                <>
+                  <Check className="h-4 w-4 text-green-500" />
+                  <span className="text-sm text-green-500">in stock</span>
+                </>
+              ) : (
+                <>
+                  <X className="h-4 w-4 text-destructive" />
+                  <span className="text-sm text-destructive">out of stock</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="h-px bg-border" />
+
+          {/* Color & Sizes */}
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <span className="text-sm font-medium text-muted-foreground">
+                color
+              </span>
+              <p className="mt-1.5 text-sm capitalize">{product.color}</p>
+            </div>
+
+            {product.sizes.length > 0 && (
+              <div>
+                <span className="text-sm font-medium text-muted-foreground">
+                  available sizes
+                </span>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {product.sizes.map((size) => (
+                    <span
+                      key={size}
+                      className="rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+                    >
+                      {size}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Divider */}
+          <div className="h-px bg-border" />
 
           {/* Description */}
-          <div className="mt-8">
-            <span className="text-sm text-muted-foreground">description</span>
+          <div>
+            <span className="text-sm font-medium text-muted-foreground">
+              description
+            </span>
             <p className="mt-2 leading-relaxed text-foreground/90">
               {product.description}
             </p>
@@ -136,15 +152,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           {/* Details */}
           {product.details.length > 0 && (
-            <div className="mt-6">
-              <span className="text-sm text-muted-foreground">details</span>
-              <ul className="mt-2 space-y-1.5">
+            <div>
+              <span className="text-sm font-medium text-muted-foreground">
+                details
+              </span>
+              <ul className="mt-2 space-y-2">
                 {product.details.map((detail, index) => (
                   <li
                     key={index}
-                    className="flex items-start gap-2 text-sm text-foreground/80"
+                    className="flex items-start gap-2.5 text-sm text-foreground/80"
                   >
-                    <span className="mt-1.5 h-1 w-1 flex-shrink-0 rounded-full bg-muted-foreground" />
+                    <span className="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-muted-foreground" />
                     {detail}
                   </li>
                 ))}
@@ -153,13 +171,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
           )}
 
           {/* Category */}
-          <div className="mt-6">
-            <span className="text-sm text-muted-foreground">category</span>
-            <p className="mt-1 text-sm">{product.category}</p>
+          <div>
+            <span className="text-sm font-medium text-muted-foreground">
+              category
+            </span>
+            <p className="mt-1.5 text-sm capitalize">{product.category}</p>
           </div>
 
+          {/* Divider */}
+          <div className="h-px bg-border" />
+
           {/* Inquire button */}
-          <div className="mt-8">
+          <div className="pt-2">
             <InquiryButton productId={product.id} />
           </div>
         </div>

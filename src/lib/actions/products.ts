@@ -197,6 +197,16 @@ export async function createProduct(
     return { success: false, error: "Image URL is required" };
   }
 
+  // Validate all images in the array if provided (OWASP A03:2021)
+  if (input.images && input.images.length > 0) {
+    for (let i = 0; i < input.images.length; i++) {
+      const imgValidation = validateImageUrl(input.images[i]);
+      if (!imgValidation.isValid) {
+        return { success: false, error: `Invalid image URL at position ${i + 1}: ${imgValidation.error}` };
+      }
+    }
+  }
+
   // Validate price is a valid number (OWASP A03:2021)
   const priceValidation = validateNumber(input.price, { min: 0.01, max: 1000000 });
   if (!priceValidation.isValid) {
@@ -312,6 +322,15 @@ export async function updateProduct(
     updateData.image = imageValidation.sanitizedUrl;
   }
   if (input.images !== undefined) {
+    // Validate all images in the array (OWASP A03:2021)
+    if (input.images.length > 0) {
+      for (let i = 0; i < input.images.length; i++) {
+        const imgValidation = validateImageUrl(input.images[i]);
+        if (!imgValidation.isValid) {
+          return { success: false, error: `Invalid image URL at position ${i + 1}: ${imgValidation.error}` };
+        }
+      }
+    }
     updateData.images = input.images;
   }
   if (input.description !== undefined) {

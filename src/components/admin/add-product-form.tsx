@@ -4,7 +4,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { ROUTES, PLACEHOLDER_IMAGE } from "@/constants";
 import { BackLink } from "./back-link";
-import { ImageInput } from "./image-input";
+import { MultiImageInput } from "./multi-image-input";
 import { useRouter } from "next/navigation";
 import { Button, Input, Textarea } from "@/components/ui";
 import { createProduct, type CreateProductInput } from "@/lib/actions/products";
@@ -13,7 +13,8 @@ export function AddProductForm() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState("");
-  const [imageUrl, setImageUrl] = React.useState("");
+  const [images, setImages] = React.useState<string[]>([]);
+  const [coverIndex, setCoverIndex] = React.useState(0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -22,13 +23,21 @@ export function AddProductForm() {
 
     const formData = new FormData(e.currentTarget);
 
+    // Determine cover image and ordered images array
+    const coverImage = images.length > 0 ? images[coverIndex] : PLACEHOLDER_IMAGE;
+    const orderedImages =
+      images.length > 0
+        ? [coverImage, ...images.filter((_, i) => i !== coverIndex)]
+        : [];
+
     const input: CreateProductInput = {
       name: formData.get("name") as string,
       price: parseFloat(formData.get("price") as string),
       original_price: formData.get("original_price")
         ? parseFloat(formData.get("original_price") as string)
         : null,
-      image: imageUrl || PLACEHOLDER_IMAGE,
+      image: coverImage,
+      images: orderedImages,
       description: formData.get("description") as string,
       category: formData.get("category") as string,
       brand: formData.get("brand") as string,
@@ -179,13 +188,17 @@ export function AddProductForm() {
         </div>
 
         <div className="space-y-2">
-          {/* image */}
+          {/* images */}
           <label className="text-sm font-semibold text-muted-foreground">
-            image (optional)
+            images (optional)
           </label>
-          <ImageInput
-            value={imageUrl}
-            onChange={setImageUrl}
+          <MultiImageInput
+            images={images}
+            coverIndex={coverIndex}
+            onChange={(newImages, newCoverIndex) => {
+              setImages(newImages);
+              setCoverIndex(newCoverIndex);
+            }}
             disabled={isSubmitting}
           />
         </div>

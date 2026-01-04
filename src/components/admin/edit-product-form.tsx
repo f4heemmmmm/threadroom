@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button, Input, Textarea } from "@/components/ui";
 import { updateProduct, type UpdateProductInput } from "@/lib/actions/products";
 import { BackLink } from "./back-link";
-import { ImageInput } from "./image-input";
+import { MultiImageInput } from "./multi-image-input";
 import { ROUTES, PLACEHOLDER_IMAGE } from "@/constants";
 import { toast } from "sonner";
 import type { Product } from "@/types";
@@ -18,7 +18,11 @@ export function EditProductForm({ product }: EditProductFormProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState("");
-  const [imageUrl, setImageUrl] = React.useState(product.image);
+  // Initialize with existing images, or fallback to single image
+  const [images, setImages] = React.useState<string[]>(
+    product.images && product.images.length > 0 ? product.images : [product.image]
+  );
+  const [coverIndex, setCoverIndex] = React.useState(0);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -27,13 +31,21 @@ export function EditProductForm({ product }: EditProductFormProps) {
 
     const formData = new FormData(e.currentTarget);
 
+    // Determine cover image and ordered images array
+    const coverImage = images.length > 0 ? images[coverIndex] : PLACEHOLDER_IMAGE;
+    const orderedImages =
+      images.length > 0
+        ? [coverImage, ...images.filter((_, i) => i !== coverIndex)]
+        : [];
+
     const input: UpdateProductInput = {
       name: formData.get("name") as string,
       price: parseFloat(formData.get("price") as string),
       original_price: formData.get("original_price")
         ? parseFloat(formData.get("original_price") as string)
         : null,
-      image: imageUrl || PLACEHOLDER_IMAGE,
+      image: coverImage,
+      images: orderedImages,
       description: formData.get("description") as string,
       category: formData.get("category") as string,
       brand: formData.get("brand") as string,
@@ -184,11 +196,15 @@ export function EditProductForm({ product }: EditProductFormProps) {
 
         <div className="space-y-2">
           <label className="text-sm text-muted-foreground">
-            image (optional)
+            images (optional)
           </label>
-          <ImageInput
-            value={imageUrl}
-            onChange={setImageUrl}
+          <MultiImageInput
+            images={images}
+            coverIndex={coverIndex}
+            onChange={(newImages, newCoverIndex) => {
+              setImages(newImages);
+              setCoverIndex(newCoverIndex);
+            }}
             disabled={isSubmitting}
           />
         </div>
