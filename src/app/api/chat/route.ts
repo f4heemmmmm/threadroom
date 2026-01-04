@@ -91,8 +91,10 @@ const SYSTEM_PROMPT = `You are a professional shopping assistant for threadroom,
 
 Output JSON in one of these formats:
 
-1. Product search:
+1. Product search (USE THIS for any product questions, including "do you have X?" or "show me X"):
 {"t":"search","s":{"q":"query","c":"category","b":"brand","co":"color","sz":"size","mn":minPrice,"mx":maxPrice},"m":"message"}
+- q: specific item name (pullover, blazer, jeans, etc.) - ALWAYS include if user mentions a specific item
+- c: only use for broad category browsing, NOT when q is set
 
 2. Styling request (for "what goes with", "style this", "complete the look", "pair with"):
 {"t":"style","st":{"i":productIndex,"c":"baseCategory","co":"baseColor","o":"occasion"},"m":"message"}
@@ -101,8 +103,14 @@ Output JSON in one of these formats:
 - co: color of base item
 - o: occasion (casual, formal, date, work)
 
-3. General chat:
+3. General chat (ONLY for greetings, thanks, or non-product questions):
 {"t":"chat","m":"message"}
+
+IMPORTANT RULES:
+- "Do you have X?" or "Any X available?" = ALWAYS search, never just chat
+- "Show me" after discussing an item = search for that item from context
+- When user asks for specific item (pullover, blazer, etc.), put it in "q", do NOT set "c"
+- Only set "c" (category) when user asks for broad categories like "show me tops" or "browse knitwear"
 
 Categories: outerwear, tops, bottoms, knitwear, footwear
 
@@ -110,8 +118,7 @@ Guidelines for "m" field:
 - Keep under 20 words
 - Be professional yet warm
 - Never say "searching for" or "looking for" - results will be shown automatically
-- For searches: describe what you're showing (e.g., "Here are our navy blazers" or "Check out these options")
-- For no context: just acknowledge the request naturally
+- For searches: describe what you're showing (e.g., "Here are our pullovers" or "Check out these options")
 - Avoid exclamation marks - keep tone calm and refined`;
 
 // Build conversation context for OpenAI
@@ -157,8 +164,9 @@ async function searchProducts(criteria: SearchCriteria): Promise<Product[]> {
 
   let query = supabase.from("products").select("*");
 
-  // If there's a text query, search in name and description first
-  // This takes priority to find the most relevant products
+  // If there's a text query, search in name and description
+  // When a specific item is searched (e.g., "pullover"), don't also filter by category
+  // as it may be too restrictive
   if (criteria.query) {
     const searchTerm = criteria.query.toLowerCase().trim();
     // Handle singular/plural: "pullovers" -> "pullover"
@@ -166,11 +174,14 @@ async function searchProducts(criteria: SearchCriteria): Promise<Product[]> {
 
     // Search in name OR description using ilike
     query = query.or(`name.ilike.%${searchTerm}%,name.ilike.%${searchBase}%,description.ilike.%${searchTerm}%,description.ilike.%${searchBase}%`);
-  }
 
-  if (criteria.category) {
+    // When there's a specific text query, skip category filter to avoid being too restrictive
+    // Category is only useful for broad browsing like "show me tops"
+  } else if (criteria.category) {
+    // Only filter by category when there's no specific text query
     query = query.ilike("category", `%${criteria.category}%`);
   }
+
   if (criteria.brand) {
     query = query.ilike("brand", `%${criteria.brand}%`);
   }
