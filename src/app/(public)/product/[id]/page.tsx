@@ -185,6 +185,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="pt-2">
             <InquiryButton productId={product.id} />
           </div>
+
+          {/* Delivery fee disclaimer */}
+          <div className="rounded-md border border-border bg-muted/50 p-4">
+            <p className="text-xs text-muted-foreground">
+              prices do not include delivery fees. delivery is an additional $2.
+              negotiations are welcome, especially for bundles!
+            </p>
+          </div>
         </div>
       </div>
     </div>
